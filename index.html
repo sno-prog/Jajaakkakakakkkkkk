@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HACKER TERMINAL • @snowzz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            overflow: hidden;
+            background: #000;
+            color: #0f0;
+            font-family: 'VT323', monospace;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            opacity: 0.85;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        header {
+            position: absolute;
+            top: 30px;
+            font-size: 2.2rem;
+            color: #fff;
+            text-shadow: 0 0 15px #0f0,
+                         0 0 30px #0f0;
+            letter-spacing: 4px;
+            pointer-events: none;
+        }
+
+        .terminal {
+            background: rgba(0, 0, 0, 0.85);
+            border: 2px solid #0f0;
+            box-shadow: 0 0 40px #0f0,
+                        inset 0 0 40px rgba(0, 255, 0, 0.2);
+            padding: 25px 35px;
+            width: 620px;
+            max-width: 90%;
+            pointer-events: all;
+            text-align: center;
+        }
+
+        .prompt {
+            display: flex;
+            align-items: center;
+            font-size: 1.8rem;
+            color: #0f0;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        #input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #0f0;
+            font-family: 'VT323', monospace;
+            font-size: 1.8rem;
+            width: 100%;
+            padding-left: 10px;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        .status {
+            min-height: 38px;
+            font-size: 1.6rem;
+            color: #fff;
+            text-shadow: 0 0 12px #0f0;
+            margin: 15px 0;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: #111;
+            border: 2px solid #0f0;
+            overflow: hidden;
+            box-shadow: 0 0 20px #0f0;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #0f0, #0f0, #fff);
+            box-shadow: 0 0 20px #0f0,
+                        inset 0 0 10px #fff;
+            transition: width 3.5s linear;
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 20px;
+            font-size: 1.1rem;
+            color: #0f0;
+            opacity: 0.6;
+            text-shadow: 0 0 8px #0f0;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+
+    <div class="overlay">
+        <header>@snowzz</header>
+
+        <div class="terminal">
+            <div class="prompt">
+                <span>&gt;</span>
+                <input type="text" id="input" placeholder="DIGITE O ALVO..." autocomplete="off">
+            </div>
+            
+            <div id="status" class="status"></div>
+            
+            <div id="progress-container" class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+        </div>
+
+        <div class="footer">HACKER INTERFACE v1.337 — SINGLE SCREEN MODE</div>
+    </div>
+
+    <script>
+        // =============== MATRIX RAIN ===============
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        const fontSize = 14;
+        let columns;
+        let drops = [];
+        const chars = "01ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝABCDEFGHIJKLMNOPQRSTUVWXYZ$@#%&*()_+{}|:<>¿";
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            columns = Math.floor(width / fontSize);
+            drops = [];
+            for (let i = 0; i < columns; i++) {
+                drops[i] = Math.random() * height / fontSize;
+            }
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+            ctx.fillRect(0, 0, width, height);
+            
+            ctx.fillStyle = '#0f0';
+            ctx.font = `${fontSize}px VT323`;
+            
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                
+                if (drops[i] * fontSize > height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        // =============== SIMULAÇÃO HACK ===============
+        const input = document.getElementById('input');
+        const statusEl = document.getElementById('status');
+        const progressContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+        
+        let alreadyTriggered = false;
+
+        function startHack() {
+            if (alreadyTriggered) return;
+            alreadyTriggered = true;
+
+            // Inicializando
+            statusEl.style.opacity = '1';
+            statusEl.textContent = 'INICIALIZANDO...';
+
+            setTimeout(() => {
+                statusEl.textContent = 'BUSCANDO POSSÍVEIS SENHAS...';
+                
+                // Mostra barra
+                progressContainer.style.opacity = '1';
+                progressBar.style.width = '0%';
+                
+                // Anima a barra (3.5 segundos)
+                setTimeout(() => {
+                    progressBar.style.width = '100%';
+                }, 100);
+                
+                // Depois da barra (opcional: pode adicionar mais coisa aqui)
+                setTimeout(() => {
+                    statusEl.innerHTML = 'SENHAS ENCONTRADAS<br><span style="color:#fff; font-size:1.4rem;">[ FAKE HASHES GERADOS ]</span>';
+                }, 3700);
+            }, 1200);
+        }
+
+        // =============== EVENTOS ===============
+        input.addEventListener('input', () => {
+            if (input.value.trim() !== '' && !alreadyTriggered) {
+                startHack();
+            }
+        });
+
+        // Permite resetar com ESC (útil para testes)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                location.reload();
+            }
+        });
+
+        // =============== INICIALIZAÇÃO ===============
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+        });
+
+        // Start
+        resizeCanvas();
+        setInterval(drawMatrix, 35);
+
+        // Dica no console (só para dev)
+        console.log('%c✅ Site hacker carregado! Digite qualquer coisa no campo central.', 'color:#0f0; font-family:VT323; font-size:16px');
+    </script>
+</body>
+</html>
